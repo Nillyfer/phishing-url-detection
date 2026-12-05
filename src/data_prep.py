@@ -6,6 +6,7 @@ Run from the repo root:
 import sys
 
 import pandas as pd
+from sklearn.metrics import roc_auc_score
 
 from src import config as C
 
@@ -118,12 +119,47 @@ def handle_duplicates(df: pd.DataFrame) -> pd.DataFrame:
     return df.reset_index(drop=True)
 
 
+# ------------------------------------------------------------ leakage
+def leakage_check(df: pd.DataFrame) -> pd.DataFrame:
+    print("--- Leakage check: how well does each feature work ALONE? ---")
+    print("(ROC-AUC: 0.5 = coin flip, 1.0 = perfect on its own)\n")
+
+    rows = []
+    for f in C.ALL_FEATURES:
+        auc = roc_auc_score(df[C.TARGET], df[f])
+        auc = max(auc, 1 - auc)  # a feature that is perfectly 'backwards' is just as useful
+        group = "url" if f in C.URL_FEATURES else "webpage"
+        rows.append({"feature": f, "group": group, "auc": round(auc, 4),
+                     "suspected_leaky": f in C.LEAKY_FEATURES})
+    res = pd.DataFrame(rows).sort_values("auc", ascending=False).reset_index(drop=True)
+
+    print("Top 15 features by single-feature AUC:")
+    print(res.head(15).to_string(index=False), "\n")
+
+    flagged = res[res.auc >= C.LEAKAGE_AUC_THRESHOLD]
+    print(f"Flagged (AUC >= {C.LEAKAGE_AUC_THRESHOLD}): {flagged.feature.tolist() or 'none'}\n")
+
+    # Direct look at URLSimilarityIndex
+    share_100 = df.groupby(C.TARGET)["URLSimilarityIndex"].apply(lambda s: (s == 100).mean())
+    print("Share of rows with URLSimilarityIndex == 100:")
+    print(f"  legitimate: {share_100[0]:.1%}")
+    print(f"  phishing:   {share_100[1]:.1%}\n")
+
+    # Save the full table for the report
+    C.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    out = C.REPORTS_DIR / "single_feature_auc.csv"
+    res.to_csv(out, index=False)
+    print(f"Saved full table to {out.relative_to(C.ROOT)}\n")
+    return res
+
+
 # ------------------------------------------------------------ main
 def main():
     df = load_raw()
     df = fix_label(df)
     df = check_missing_and_types(df)
     df = handle_duplicates(df)
+    leakage_check(df)
 
 
 if __name__ == "__main__":
