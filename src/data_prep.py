@@ -75,11 +75,55 @@ def check_missing_and_types(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+# ------------------------------------------------------------ duplicates
+def handle_duplicates(df: pd.DataFrame) -> pd.DataFrame:
+    print("--- Duplicates ---")
+    start = len(df)
+
+    # 1. Exact duplicate rows (every column identical)
+    exact = df.duplicated().sum()
+    df = df.drop_duplicates()
+    print(f"Exact duplicate rows removed: {exact:,}")
+
+    # 2. Same URL more than once
+    dup_url = df.duplicated(subset="URL", keep=False)
+    labels_per_url = df[dup_url].groupby("URL")[C.TARGET].nunique()
+    conflicting_urls = labels_per_url[labels_per_url > 1].index
+    df = df[~df["URL"].isin(conflicting_urls)]          # contradictory: drop all copies
+    same_label_repeats = df.duplicated(subset="URL").sum()
+    df = df.drop_duplicates(subset="URL")               # consistent: keep one copy
+    print(f"URLs with conflicting labels (all copies removed): {len(conflicting_urls):,}")
+    print(f"Repeated URLs with the same label (extra copies removed): {same_label_repeats:,}")
+
+    # 3. Different URLs with identical features (just counted, not removed)
+    feats = C.ALL_FEATURES
+    same_feats = df.duplicated(subset=feats, keep=False)
+    labels_per_vector = df[same_feats].groupby(feats)[C.TARGET].nunique()
+    both_labels = int((labels_per_vector > 1).sum())
+    print(f"Rows whose features exactly match another row: {int(same_feats.sum()):,}")
+    print(f"  ...of those, feature patterns that appear with BOTH labels: {both_labels:,}")
+
+    # 4. Repeated domains (just counted; decides how we split later)
+    dom_counts = df[C.GROUP_COL].value_counts()
+    repeated = dom_counts[dom_counts > 1]
+    print(f"Unique domains: {len(dom_counts):,}")
+    print(f"Domains appearing more than once: {len(repeated):,} "
+          f"(covering {int(repeated.sum()):,} rows)")
+    if len(repeated):
+        print("Most repeated domains:")
+        print(repeated.head(10).to_string())
+
+    print(f"\nRows before: {start:,}  after: {len(df):,}  removed: {start - len(df):,}")
+    print(f"Class balance now: {df[C.TARGET].value_counts().to_dict()}  (1 = phishing)\n")
+    return df.reset_index(drop=True)
+
+
 # ------------------------------------------------------------ main
 def main():
     df = load_raw()
     df = fix_label(df)
     df = check_missing_and_types(df)
+    df = handle_duplicates(df)
 
 
 if __name__ == "__main__":
