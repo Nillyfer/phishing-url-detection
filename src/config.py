@@ -14,6 +14,7 @@ SPLIT_CSV = PROCESSED_DIR / "split.csv"
 
 # ---------------------------------------------------------------- reproducibility
 RANDOM_STATE = 42
+SEEDS = [42, 7, 123]          # three different splits; report mean ± std across them
 TEST_SIZE = 0.15   # held-out test set, only used at the very end
 VAL_SIZE = 0.15    # validation set
 

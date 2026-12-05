@@ -7,6 +7,7 @@ import sys
 
 import pandas as pd
 from sklearn.metrics import roc_auc_score
+from sklearn.model_selection import GroupShuffleSplit
 
 from src import config as C
 
@@ -153,6 +154,67 @@ def leakage_check(df: pd.DataFrame) -> pd.DataFrame:
     return res
 
 
+# ------------------------------------------------------------ split
+def make_split(df: pd.DataFrame, seed: int) -> pd.Series:
+    """70/15/15 train/val/test split, grouped by domain, for one seed."""
+    print(f"--- Split with seed {seed} (grouped by domain) ---")
+    groups = df[C.GROUP_COL]
+
+    # First cut: test set (15%)
+    gss = GroupShuffleSplit(n_splits=1, test_size=C.TEST_SIZE, random_state=seed)
+    trainval_idx, test_idx = next(gss.split(df, df[C.TARGET], groups))
+
+    # Second cut: validation set out of what is left (15% of the full data)
+    val_share = C.VAL_SIZE / (1 - C.TEST_SIZE)
+    gss2 = GroupShuffleSplit(n_splits=1, test_size=val_share, random_state=seed)
+    rest = df.iloc[trainval_idx]
+    tr_pos, val_pos = next(gss2.split(rest, rest[C.TARGET], rest[C.GROUP_COL]))
+    train_idx, val_idx = trainval_idx[tr_pos], trainval_idx[val_pos]
+
+    split = pd.Series("train", index=df.index, name=f"split_{seed}")
+    split.iloc[val_idx] = "val"
+    split.iloc[test_idx] = "test"
+
+    # Report size and phishing share of each part
+    summary = (df.assign(split=split)
+                 .groupby("split")[C.TARGET]
+                 .agg(rows="size", phishing_share="mean")
+                 .reindex(["train", "val", "test"]))
+    summary["pct_of_data"] = summary["rows"] / len(df)
+    print(summary.to_string(formatters={"rows": "{:,}".format,
+                                        "phishing_share": "{:.2%}".format,
+                                        "pct_of_data": "{:.1%}".format}))
+
+    # Check: no domain appears in more than one part
+    splits_per_domain = df.assign(split=split).groupby(C.GROUP_COL)["split"].nunique()
+    print(f"Domains found in more than one part: {int((splits_per_domain > 1).sum())} (should be 0)\n")
+    return split
+
+
+def compare_splits(splits: pd.DataFrame) -> None:
+    """How different are the test sets of the seeds?"""
+    print("--- How much do the test sets overlap between seeds? ---")
+    cols = splits.columns
+    for i in range(len(cols)):
+        for j in range(i + 1, len(cols)):
+            a = splits[cols[i]] == "test"
+            b = splits[cols[j]] == "test"
+            overlap = (a & b).sum() / a.sum()
+            print(f"{cols[i]} vs {cols[j]}: {overlap:.1%} of test rows shared")
+    print("(Low overlap = the seeds give genuinely different test sets)\n")
+
+
+# ------------------------------------------------------------ save
+def save(df: pd.DataFrame, splits: pd.DataFrame) -> None:
+    C.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+    keep = [C.GROUP_COL, "URL"] + C.ALL_FEATURES + [C.TARGET]
+    df[keep].to_csv(C.CLEAN_CSV, index_label="row_id")
+    splits.to_csv(C.SPLIT_CSV, index_label="row_id")
+    print("--- Saved ---")
+    print(f"{C.CLEAN_CSV.relative_to(C.ROOT)}  ({len(df):,} rows, {len(keep)} columns)")
+    print(f"{C.SPLIT_CSV.relative_to(C.ROOT)}  (columns: {', '.join(splits.columns)})")
+
+
 # ------------------------------------------------------------ main
 def main():
     df = load_raw()
@@ -160,6 +222,10 @@ def main():
     df = check_missing_and_types(df)
     df = handle_duplicates(df)
     leakage_check(df)
+
+    splits = pd.concat([make_split(df, seed) for seed in C.SEEDS], axis=1)
+    compare_splits(splits)
+    save(df, splits)
 
 
 if __name__ == "__main__":
