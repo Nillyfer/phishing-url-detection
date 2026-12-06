@@ -34,3 +34,15 @@ def load_split(feature_set: str = "all", drop_leaky: bool = False, seed: int = C
     X = {s: df.loc[split == s, feats] for s in ("train", "val", "test")}
     y = {s: df.loc[split == s, C.TARGET] for s in ("train", "val", "test")}
     return X["train"], X["val"], X["test"], y["train"], y["val"], y["test"]
+
+
+def load_groups(seed: int = C.RANDOM_STATE, part: str = "train") -> pd.Series:
+    """Domain of every row in one part of a split, in the same order as load_split.
+
+    Used to group cross-validation folds by domain, so a domain never sits in
+    both the training and the scoring fold.
+    """
+    if seed not in C.SEEDS:
+        raise ValueError(f"seed must be one of {C.SEEDS}, got {seed}")
+    df = load_clean()
+    return df.loc[df[f"split_{seed}"] == part, C.GROUP_COL]
