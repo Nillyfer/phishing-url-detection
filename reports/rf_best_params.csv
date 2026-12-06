@@ -1,0 +1,7 @@
+seed,feature_set,leaky_features,n_estimators,max_depth,min_samples_leaf,cv_f1,search_time_s
+42,url,kept,20,10.0,1,0.9998776929763052,7.0
+42,url,removed,20,,1,0.9962226403911487,6.6
+42,webpage,kept,20,,1,0.9960708037534518,5.7
+42,webpage,removed,20,,1,0.9960708037534518,5.7
+42,all,kept,20,,1,0.9999568361885316,5.9
+42,all,removed,20,,1,0.9997337917273909,6.0
