@@ -19,7 +19,7 @@ from src.load import load_split
 
 MODEL_NAME = "LogReg"
 FEATURE_SETS = ["url", "webpage", "all"]
-METRICS = ["accuracy", "precision", "recall", "f1", "FN", "FP"]
+METRICS = ["accuracy", "precision", "recall", "f1", "roc_auc", "pr_auc", "FN", "FP"]
 
 
 def make_model(seed: int):
@@ -30,10 +30,17 @@ def make_model(seed: int):
     )
 
 
-def run_one_seed(seed: int, verbose: bool) -> list:
-    rows = []
+def run_one_seed(seed: int, verbose: bool = False):
+    """Train one model per feature set x leaky setting, scored on validation.
+
+    Returns (rows, models):
+        rows:   list of dicts, one per run (scores + settings)
+        models: dict {(feature_set, "kept"/"removed"): fitted pipeline}
+    """
+    rows, models = [], {}
     for feature_set in FEATURE_SETS:
         for drop_leaky in [False, True]:
+            leaky = "removed" if drop_leaky else "kept"
             X_train, X_val, X_test, y_train, y_val, y_test = load_split(
                 feature_set, drop_leaky=drop_leaky, seed=seed)
 
@@ -42,22 +49,33 @@ def run_one_seed(seed: int, verbose: bool) -> list:
             model.fit(X_train, y_train)
             train_time = time.time() - start
 
-            scores = evaluate(y_val, model.predict(X_val))
+            # Phishing probability: needed for ROC-AUC and PR-AUC
+            y_score = model.predict_proba(X_val)[:, 1]
+            scores = evaluate(y_val, model.predict(X_val), y_score)
 
             if verbose:
                 label = f"{feature_set} | {'no leaky' if drop_leaky else 'with leaky'}"
                 print_confusion(scores, title=f"{MODEL_NAME} - seed {seed} - {label} (validation)")
 
+            models[(feature_set, leaky)] = model
             rows.append({
                 "model": MODEL_NAME,
                 "seed": seed,
                 "feature_set": feature_set,
-                "leaky_features": "removed" if drop_leaky else "kept",
+                "leaky_features": leaky,
                 "n_features": X_train.shape[1],
                 **scores,
                 "train_time_s": round(train_time, 2),
             })
-    return rows
+    return rows, models
+
+
+def summarize(table: pd.DataFrame) -> pd.DataFrame:
+    """Mean and std of each metric over seeds, per feature set x leaky setting."""
+    summary = (table.groupby(["feature_set", "leaky_features"], sort=False)[METRICS]
+                    .agg(["mean", "std"]))
+    summary.columns = [f"{m}_{stat}" for m, stat in summary.columns]
+    return summary.reset_index()
 
 
 def main():
@@ -73,7 +91,8 @@ def main():
 
     results = []
     for seed in seeds:
-        results += run_one_seed(seed, args.verbose)
+        rows, _ = run_one_seed(seed, args.verbose)
+        results += rows
     table = pd.DataFrame(results)
 
     # Per-run table
@@ -88,14 +107,11 @@ def main():
 
     # Mean ± std across seeds (only meaningful with more than one seed)
     if len(seeds) > 1:
-        summary = (table.groupby(["feature_set", "leaky_features"], sort=False)[METRICS]
-                        .agg(["mean", "std"]))
-        summary.columns = [f"{m}_{stat}" for m, stat in summary.columns]
-        summary = summary.reset_index()
+        summary = summarize(table)
 
         print(f"\n=== {MODEL_NAME}, validation set, mean ± std over seeds {seeds} ===")
         pretty = summary[["feature_set", "leaky_features"]].copy()
-        for m in ["accuracy", "precision", "recall", "f1"]:
+        for m in ["accuracy", "precision", "recall", "f1", "roc_auc", "pr_auc"]:
             pretty[m] = [f"{a:.4f} ± {s:.4f}" for a, s in zip(summary[f"{m}_mean"], summary[f"{m}_std"])]
         for m in ["FN", "FP"]:
             pretty[m] = [f"{a:.0f} ± {s:.0f}" for a, s in zip(summary[f"{m}_mean"], summary[f"{m}_std"])]
