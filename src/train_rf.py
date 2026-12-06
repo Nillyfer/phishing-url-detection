@@ -163,10 +163,17 @@ def run_and_save(seeds: list, tuned: bool = False, verbose: bool = False) -> pd.
     C.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     stem = f"{STEM}{'_tuned' if tuned else ''}"
     out = C.REPORTS_DIR / f"{stem}_results.csv"
+    # Keep the saved rows of seeds not run this time, so a single-seed run
+    # (--seed 42) never wipes the results of the other seeds
+    if out.exists():
+        old = pd.read_csv(out)
+        table = pd.concat([old[~old.seed.isin(seeds)], table], ignore_index=True)
+        table = table.sort_values("seed", key=lambda s: s.map(C.SEEDS.index), kind="stable")
     table.to_csv(out, index=False)
     print(f"\nSaved every run to {out.relative_to(C.ROOT)}")
 
-    # Mean ± std across seeds (only meaningful with more than one seed)
+    # Mean ± std across all seeds in the file (only meaningful with more than one seed)
+    seeds = [s for s in C.SEEDS if s in set(table.seed)]
     if len(seeds) > 1:
         summary = summarize(table)
 
