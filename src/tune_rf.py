@@ -16,11 +16,13 @@ Run from the repo root (~10-15 min per seed):
     python -m src.tune_rf --seed 42        # one seed only (other seeds' saved params are kept)
 """
 import argparse
+import sys
 import time
+from datetime import datetime
 
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold
+from sklearn.model_selection import GridSearchCV, ParameterGrid, StratifiedGroupKFold
 
 from src import config as C
 from src import train_rf as T
@@ -35,13 +37,26 @@ N_FOLDS = 5
 CV_RESULTS_CSV = C.REPORTS_DIR / f"{T.STEM}_cv_results.csv"
 
 
-def tune_one_seed(seed: int):
+def n_searches_per_seed() -> int:
+    """Distinct feature lists per seed (webpage-only is the same with/without leaky)."""
+    return len({tuple(C.feature_set(fs, d)) for fs in T.FEATURE_SETS for d in [False, True]})
+
+
+def _minutes(sec: float) -> str:
+    return f"{sec / 60:.0f} min" if sec >= 90 else f"{sec:.0f}s"
+
+
+def tune_one_seed(seed: int, progress: dict = None):
     """Grid-search the RF parameters for every feature set x leaky setting on one seed.
 
     Returns (best, cv_rows):
         best:    one dict per run: best parameters and their mean CV F1
         cv_rows: one dict per parameter combination per run: mean/std CV F1, fit time
+    progress: optional {"done", "total", "start"} counter shared across seeds, for the
+              [k/N] / time-left messages
     """
+    progress = progress or {"done": 0, "total": n_searches_per_seed(), "start": time.time()}
+    n_fits = N_FOLDS * len(list(ParameterGrid(PARAM_GRID)))
     groups = load_groups(seed, "train")
     best, cv_rows = [], []
     done = {}   # feature list -> result, so identical feature sets are not searched twice
@@ -57,10 +72,13 @@ def tune_one_seed(seed: int):
                 b, cv = done[feats]
                 best.append({**b, **settings})
                 cv_rows += [{**r, **settings} for r in cv]
-                print(f"seed {seed:>3} | {feature_set:<7} | leaky {leaky:<7} | same features as above, reused")
+                print(f"      seed {seed:>3} | {feature_set:<7} | leaky {leaky:<7} | same features as above, reused")
                 continue
 
             X_train, _, _, y_train, _, _ = load_split(feature_set, drop_leaky=drop_leaky, seed=seed)
+            k = progress["done"] + 1
+            print(f"[{k}/{progress['total']}] seed {seed:>3} | {feature_set:<7} | leaky {leaky:<7} | "
+                  f"searching ({n_fits} fits), started {datetime.now():%H:%M} ...")
             search = GridSearchCV(
                 # one tree-building job per fit; the search runs fits in parallel instead
                 RandomForestClassifier(random_state=seed, n_jobs=1),
@@ -84,10 +102,13 @@ def tune_one_seed(seed: int):
             cv_rows += runs
             done[feats] = (b, runs)
 
+            progress["done"] += 1
+            elapsed = time.time() - progress["start"]
+            left = elapsed / progress["done"] * (progress["total"] - progress["done"])
             p = search.best_params_
-            print(f"seed {seed:>3} | {feature_set:<7} | leaky {leaky:<7} | "
-                  f"best: trees={p['n_estimators']}, depth={p['max_depth']}, "
-                  f"leaf={p['min_samples_leaf']} | CV F1 {search.best_score_:.4f} | {search_time:.0f}s")
+            print(f"      done in {_minutes(search_time)}: best trees={p['n_estimators']}, "
+                  f"depth={p['max_depth']}, leaf={p['min_samples_leaf']} | CV F1 {search.best_score_:.4f} | "
+                  f"elapsed {_minutes(elapsed)}, about {_minutes(left)} left")
     return best, cv_rows
 
 
@@ -106,13 +127,17 @@ def main():
                         help="tune a single seed (default: all seeds)")
     args = parser.parse_args()
     seeds = [args.seed] if args.seed is not None else C.SEEDS
+    sys.stdout.reconfigure(line_buffering=True)   # print each line immediately, even into a log file
 
     print(f"Tuning {T.MODEL_NAME}: grid {PARAM_GRID}, {N_FOLDS}-fold CV grouped by domain, "
           f"seeds {seeds}\n")
 
+    progress = {"done": 0, "total": len(seeds) * n_searches_per_seed(), "start": time.time()}
+    print(f"{progress['total']} grid searches in total; time-left estimates appear after the first one.\n")
+
     best, cv_rows = [], []
     for seed in seeds:
-        b, c = tune_one_seed(seed)
+        b, c = tune_one_seed(seed, progress)
         best += b
         cv_rows += c
 

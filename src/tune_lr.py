@@ -16,6 +16,7 @@ Run from the repo root (takes ~2 min per seed):
     python -m src.tune_lr --seed 42        # one seed only (other seeds' saved C are kept)
 """
 import argparse
+import sys
 import time
 
 import pandas as pd
@@ -68,7 +69,8 @@ def tune_one_seed(seed: int):
             for c, m, s in zip(cv[f"param_{PARAM}"], cv["mean_test_score"], cv["std_test_score"]):
                 curve.append({**settings, "C": float(c), "cv_f1_mean": m, "cv_f1_std": s})
 
-            print(f"seed {seed:>3} | {feature_set:<7} | leaky {leaky:<7} | "
+            k = (T.FEATURE_SETS.index(feature_set)) * 2 + drop_leaky + 1
+            print(f"[{k}/6] seed {seed:>3} | {feature_set:<7} | leaky {leaky:<7} | "
                   f"best C = {search.best_params_[PARAM]:<6g} | CV F1 {search.best_score_:.4f} | "
                   f"{search_time:.0f}s")
     return best, curve
@@ -89,6 +91,7 @@ def main():
                         help="tune a single seed (default: all seeds)")
     args = parser.parse_args()
     seeds = [args.seed] if args.seed is not None else C.SEEDS
+    sys.stdout.reconfigure(line_buffering=True)   # print each line immediately, even into a log file
 
     print(f"Tuning {T.MODEL_NAME}: C in {C_GRID}, {N_FOLDS}-fold CV grouped by domain, "
           f"seeds {seeds}\n")
