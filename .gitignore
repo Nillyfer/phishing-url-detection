@@ -232,3 +232,4 @@ data/processed/
 .AppleDouble
 .LSOverride
 ._*
+*.lock
