@@ -1,0 +1,118 @@
+seed,comparison,config_a,model_a,config_b,model_b,a_right_b_wrong,a_wrong_b_right,p_value
+42,model vs model,url / kept,LogReg,url / kept,RandomForest,1,8,0.0390625
+42,model vs model,url / kept,LogReg,url / kept,SVM,0,6,0.03125
+42,model vs model,url / kept,RandomForest,url / kept,SVM,2,1,1.0
+42,model vs model,url / removed,LogReg,url / removed,RandomForest,36,17,0.012660335802414213
+42,model vs model,url / removed,LogReg,url / removed,SVM,16,12,0.5715881884098053
+42,model vs model,url / removed,RandomForest,url / removed,SVM,14,29,0.03153949735315109
+42,model vs model,webpage,LogReg,webpage,RandomForest,22,97,1.991875405620296e-12
+42,model vs model,webpage,LogReg,webpage,SVM,47,61,0.210765793978782
+42,model vs model,webpage,RandomForest,webpage,SVM,85,24,3.504828331234894e-09
+42,model vs model,all / kept,LogReg,all / kept,RandomForest,1,3,0.625
+42,model vs model,all / kept,LogReg,all / kept,SVM,40,1,3.8198777474462986e-11
+42,model vs model,all / kept,RandomForest,all / kept,SVM,42,1,1.000444171950221e-11
+42,model vs model,all / removed,LogReg,all / removed,RandomForest,1,21,1.0967254638671875e-05
+42,model vs model,all / removed,LogReg,all / removed,SVM,41,17,0.0022325516199429235
+42,model vs model,all / removed,RandomForest,all / removed,SVM,44,0,1.1368683772161603e-13
+42,model vs model,all_top15,LogReg,all_top15,RandomForest,4,30,6.16488978266716e-06
+42,model vs model,all_top15,LogReg,all_top15,SVM,27,18,0.23269319190831084
+42,model vs model,all_top15,RandomForest,all_top15,SVM,40,5,7.878384167270269e-08
+42,model vs model,all_top20,LogReg,all_top20,RandomForest,1,10,0.01171875
+42,model vs model,all_top20,LogReg,all_top20,SVM,33,11,0.0012600338162656044
+42,model vs model,all_top20,RandomForest,all_top20,SVM,34,3,1.233129296451807e-07
+42,model vs model,url_top10,LogReg,url_top10,RandomForest,25,14,0.10812902140605732
+42,model vs model,url_top10,LogReg,url_top10,SVM,15,14,1.0
+42,model vs model,url_top10,RandomForest,url_top10,SVM,8,18,0.07551869750022888
+42,model vs model,URLSimilarityIndex,LogReg,URLSimilarityIndex,RandomForest,0,1,1.0
+42,model vs model,URLSimilarityIndex,LogReg,URLSimilarityIndex,SVM,0,1,1.0
+42,model vs model,URLSimilarityIndex,RandomForest,URLSimilarityIndex,SVM,0,0,1.0
+42,subset vs full,all_top15,LogReg,all / removed,LogReg,18,39,0.0075081755341502
+42,subset vs full,all_top15,RandomForest,all / removed,RandomForest,0,15,6.103515625e-05
+42,subset vs full,all_top15,SVM,all / removed,SVM,43,49,0.6024122776961505
+42,subset vs full,all_top20,LogReg,all / removed,LogReg,16,12,0.5715881884098053
+42,subset vs full,all_top20,RandomForest,all / removed,RandomForest,0,7,0.015625
+42,subset vs full,all_top20,SVM,all / removed,SVM,42,36,0.5715867180030723
+42,subset vs full,url_top10,LogReg,url / removed,LogReg,1,5,0.21875
+42,subset vs full,url_top10,RandomForest,url / removed,RandomForest,17,13,0.5846647117286922
+42,subset vs full,url_top10,SVM,url / removed,SVM,12,13,1.0
+42,subset vs full,URLSimilarityIndex,LogReg,all / kept,LogReg,2,117,2.1489165207608205e-32
+42,subset vs full,URLSimilarityIndex,RandomForest,all / kept,RandomForest,0,116,2.407412430484045e-35
+42,subset vs full,URLSimilarityIndex,SVM,all / kept,SVM,41,116,1.7261206373939249e-09
+7,model vs model,url / kept,LogReg,url / kept,RandomForest,0,1,1.0
+7,model vs model,url / kept,LogReg,url / kept,SVM,0,0,1.0
+7,model vs model,url / kept,RandomForest,url / kept,SVM,1,0,1.0
+7,model vs model,url / removed,LogReg,url / removed,RandomForest,35,26,0.30567741986311836
+7,model vs model,url / removed,LogReg,url / removed,SVM,15,25,0.1538599441628321
+7,model vs model,url / removed,RandomForest,url / removed,SVM,10,29,0.0033778479119064286
+7,model vs model,webpage,LogReg,webpage,RandomForest,57,114,1.559612370558935e-05
+7,model vs model,webpage,LogReg,webpage,SVM,51,57,0.6306338345308321
+7,model vs model,webpage,RandomForest,webpage,SVM,103,52,5.1204834943729627e-05
+7,model vs model,all / kept,LogReg,all / kept,RandomForest,0,5,0.0625
+7,model vs model,all / kept,LogReg,all / kept,SVM,42,4,5.100190492157708e-09
+7,model vs model,all / kept,RandomForest,all / kept,SVM,43,0,2.2737367544323206e-13
+7,model vs model,all / removed,LogReg,all / removed,RandomForest,4,14,0.0308837890625
+7,model vs model,all / removed,LogReg,all / removed,SVM,43,13,7.333218396948782e-05
+7,model vs model,all / removed,RandomForest,all / removed,SVM,45,5,4.209852022540872e-09
+7,model vs model,all_top15,LogReg,all_top15,RandomForest,8,59,1.0167485039666578e-10
+7,model vs model,all_top15,LogReg,all_top15,SVM,76,34,7.692818848583552e-05
+7,model vs model,all_top15,RandomForest,all_top15,SVM,99,6,8.435279808627725e-23
+7,model vs model,all_top20,LogReg,all_top20,RandomForest,30,25,0.5900533317766354
+7,model vs model,all_top20,LogReg,all_top20,SVM,73,24,6.404732398670512e-07
+7,model vs model,all_top20,RandomForest,all_top20,SVM,75,31,2.2954512916817195e-05
+7,model vs model,url_top10,LogReg,url_top10,RandomForest,26,26,1.0
+7,model vs model,url_top10,LogReg,url_top10,SVM,12,25,0.04703102743951604
+7,model vs model,url_top10,RandomForest,url_top10,SVM,8,21,0.0241195447742939
+7,model vs model,URLSimilarityIndex,LogReg,URLSimilarityIndex,RandomForest,0,2,0.5
+7,model vs model,URLSimilarityIndex,LogReg,URLSimilarityIndex,SVM,0,2,0.5
+7,model vs model,URLSimilarityIndex,RandomForest,URLSimilarityIndex,SVM,0,0,1.0
+7,subset vs full,all_top15,LogReg,all / removed,LogReg,9,91,3.3220489794536525e-18
+7,subset vs full,all_top15,RandomForest,all / removed,RandomForest,1,42,1.000444171950221e-11
+7,subset vs full,all_top15,SVM,all / removed,SVM,19,113,1.8119023428103597e-17
+7,subset vs full,all_top20,LogReg,all / removed,LogReg,10,23,0.03508203336969018
+7,subset vs full,all_top20,RandomForest,all / removed,RandomForest,2,30,2.4633482098579407e-07
+7,subset vs full,all_top20,SVM,all / removed,SVM,13,45,3.011590962911926e-05
+7,subset vs full,url_top10,LogReg,url / removed,LogReg,1,2,1.0
+7,subset vs full,url_top10,RandomForest,url / removed,RandomForest,17,9,0.16863754391670227
+7,subset vs full,url_top10,SVM,url / removed,SVM,9,7,0.803619384765625
+7,subset vs full,URLSimilarityIndex,LogReg,all / kept,LogReg,4,101,2.4520045187848927e-25
+7,subset vs full,URLSimilarityIndex,RandomForest,all / kept,RandomForest,0,100,1.5777218104420236e-30
+7,subset vs full,URLSimilarityIndex,SVM,all / kept,SVM,42,99,1.7623083665777156e-06
+123,model vs model,url / kept,LogReg,url / kept,RandomForest,0,13,0.000244140625
+123,model vs model,url / kept,LogReg,url / kept,SVM,1,10,0.01171875
+123,model vs model,url / kept,RandomForest,url / kept,SVM,4,0,0.125
+123,model vs model,url / removed,LogReg,url / removed,RandomForest,20,25,0.5514843298025198
+123,model vs model,url / removed,LogReg,url / removed,SVM,12,18,0.36159460805356514
+123,model vs model,url / removed,RandomForest,url / removed,SVM,19,20,1.0
+123,model vs model,webpage,LogReg,webpage,RandomForest,38,108,5.782859615561113e-09
+123,model vs model,webpage,LogReg,webpage,SVM,51,57,0.6306338345308321
+123,model vs model,webpage,RandomForest,webpage,SVM,101,37,4.7502649456813216e-08
+123,model vs model,all / kept,LogReg,all / kept,RandomForest,0,4,0.125
+123,model vs model,all / kept,LogReg,all / kept,SVM,32,3,4.176981747150421e-07
+123,model vs model,all / kept,RandomForest,all / kept,SVM,33,0,2.3283064365386963e-10
+123,model vs model,all / removed,LogReg,all / removed,RandomForest,3,35,6.677873898297548e-08
+123,model vs model,all / removed,LogReg,all / removed,SVM,34,26,0.36629400670329104
+123,model vs model,all / removed,RandomForest,all / removed,SVM,43,3,4.6219383875722997e-10
+123,model vs model,all_top15,LogReg,all_top15,RandomForest,3,51,2.9187763317395365e-12
+123,model vs model,all_top15,LogReg,all_top15,SVM,30,31,1.0
+123,model vs model,all_top15,RandomForest,all_top15,SVM,52,5,6.401865149108231e-11
+123,model vs model,all_top20,LogReg,all_top20,RandomForest,2,28,8.67992639541626e-07
+123,model vs model,all_top20,LogReg,all_top20,SVM,56,25,0.000752126064634077
+123,model vs model,all_top20,RandomForest,all_top20,SVM,63,6,4.4735298364989573e-13
+123,model vs model,url_top10,LogReg,url_top10,RandomForest,19,95,2.421352244602046e-13
+123,model vs model,url_top10,LogReg,url_top10,SVM,9,79,4.152441283052301e-15
+123,model vs model,url_top10,RandomForest,url_top10,SVM,23,17,0.42959050784338615
+123,model vs model,URLSimilarityIndex,LogReg,URLSimilarityIndex,RandomForest,0,0,1.0
+123,model vs model,URLSimilarityIndex,LogReg,URLSimilarityIndex,SVM,0,0,1.0
+123,model vs model,URLSimilarityIndex,RandomForest,URLSimilarityIndex,SVM,0,0,1.0
+123,subset vs full,all_top15,LogReg,all / removed,LogReg,28,51,0.012812402175831373
+123,subset vs full,all_top15,RandomForest,all / removed,RandomForest,2,9,0.0654296875
+123,subset vs full,all_top15,SVM,all / removed,SVM,39,53,0.17498389846296178
+123,subset vs full,all_top20,LogReg,all / removed,LogReg,25,23,0.8854334972865135
+123,subset vs full,all_top20,RandomForest,all / removed,RandomForest,1,5,0.21875
+123,subset vs full,all_top20,SVM,all / removed,SVM,40,61,0.0460440669293428
+123,subset vs full,url_top10,LogReg,url / removed,LogReg,5,106,1.035239298994319e-25
+123,subset vs full,url_top10,RandomForest,url / removed,RandomForest,4,34,6.038535502739251e-07
+123,subset vs full,url_top10,SVM,url / removed,SVM,8,45,2.3683513772354559e-07
+123,subset vs full,URLSimilarityIndex,LogReg,all / kept,LogReg,4,103,6.612717750057298e-26
+123,subset vs full,URLSimilarityIndex,RandomForest,all / kept,RandomForest,0,103,1.9721522630525295e-31
+123,subset vs full,URLSimilarityIndex,SVM,all / kept,SVM,33,103,1.419571074706475e-09
